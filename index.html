@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plan de tiroir Gridfinity</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
@@ -25,7 +26,7 @@ svg{display:block;width:100%;height:auto;max-height:72vh}
 .bin{cursor:grab;outline:none}svg{user-select:none;-webkit-user-select:none}svg.drag,svg.drag .bin{cursor:grabbing}.bin.up{opacity:.85}.bin:hover rect.b,.bin:focus-visible rect.b{stroke:var(--accent);stroke-width:4}
 .bin.lock rect.b{stroke:var(--accent);stroke-width:4}
 .bin text{fill:#fff;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.bin.vide text{fill:var(--floorink)}.bin.sel{touch-action:none}.bin.sel rect.b{stroke:#ffd23f;stroke-width:5}.bin text{paint-order:stroke;stroke-width:5px;stroke-linejoin:round}
+.bin.vide text{fill:var(--floorink)}.bin.sel{touch-action:none}.bin.sel rect.b{stroke:#ffd23f;stroke-width:5}
 .touch{display:none}@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
 #panel{margin-top:10px;padding:12px 14px;background:var(--field);border-radius:8px}#panel[hidden]{display:none}#panel .btns{align-items:flex-end}#panel label{font-size:15px;color:var(--mute)}#panel select{display:block;width:auto;min-width:8em;color:var(--ink);background:var(--bg)}#panel button{background:var(--bg)}#panel button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .row select{width:auto;padding:2px 4px;min-height:30px;margin-left:4px;font-size:15px}
@@ -248,7 +249,7 @@ function draw(){
   const w=b.w*u-.5,ht=b.h*u-.5,x=b.X+.25,y=b.Y+.25,cx=x+w/2,cy=y+ht/2,ver=ht>w,pc=pieces(b),sp=spec(b),{curved,dbl:db}=sp;
   const dims=`${fr(Math.min(b.w,b.h),1)}×${Math.max(b.w,b.h)}`,vd=gone(b),kk=vd?'vide':b.k,name=free()?esc(b.name||''):KN[kk],nn=!!name&&(free()||b.k!=='auto'&&b.k!=='demi'),lab=`${name||tr('Bac')}, ${dims}${db?' double':''}${sp.v?T(', ouverture ',', opening ')+sp.v:''}, ${fr(w,1)} × ${fr(ht,1)} mm`;
   h+=`<g class="bin${vd?' vide':b.lock?' lock':''}${isSel(b)?' sel':''}" ${b.k==='demi'?`data-h="${b.hi}"`:`data-i="${b.i}"`} tabindex="0" role="button" data-t="${lab}" aria-label="${lab}"><title>${lab}</title><rect class="b" x="${x+1}" y="${y+1}" width="${w-2}" height="${ht-2}" rx="4" fill="var(--c-${kk})" ${vd?'stroke="var(--floorink)" stroke-dasharray="5 5"':`stroke="#fff" stroke-opacity="${b.lock?1:.55}"`} stroke-width="1.5"/>`;
-  if(pc.length>1){const a=Math.ceil(Math.max(b.w,b.h)/2)*u;h+=ver?`<path d="M${x+3} ${y+a}h${w-6}" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>`:`<path d="M${x+a} ${y+3}v${ht-6}" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>`}
+  if(pc.length>1){const a=Math.ceil(Math.max(b.w,b.h)/2)*u;h+=ver?`<path d="M${x+3} ${y+a}h${w*.28}M${x+w-3} ${y+a}h${-w*.28}" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>`:`<path d="M${x+a} ${y+3}v${ht*.28}M${x+a} ${y+ht-3}v${-ht*.28}" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>`}
   if(curved){const N=ver?ht:w,W=ver?w:ht;let[o1,o2]=opening(sp.l,sp.v);o1=o1*u-9;o2=o2*u+8;if(sp.flip)[o1,o2]=[N-o2,N-o1];
    const at=(l,t)=>ver?(x+t)+' '+(y+l):(x+l)+' '+(y+t);
    h+=`<path d="M${at(o1,1)}L${at(o2,1)}M${at(o1,W-1)}L${at(o2,W-1)}" stroke="var(--floor)" stroke-width="5"/>`;
@@ -256,7 +257,7 @@ function draw(){
   const long=Math.max(w,ht),sh=Math.min(w,ht),rot=ver&&(w<90||db)?` rotate(-90)`:'',span=rot?ht:w;
   const two=name.length*fs*.5+45<span&&nn,f=sh<25?12:fs;
   const stack=!two&&!rot&&!db&&ht>70&&nn&&name.length*fs*.5<span;
-  h+=`<g transform="translate(${cx} ${cy})${rot}" stroke="var(--c-${kk})">${stack?`<text style="font-size:${f}px" y="-9">${name}</text><text style="font-size:${f}px" y="10">${dims}</text>`:`<text style="font-size:${f}px">${two?name+' '+dims:free()&&nn&&name.length*fs*.5<span?name:dims}</text>`}</g></g>`}
+  h+=`<g transform="translate(${cx} ${cy})${rot}">${stack?`<text style="font-size:${f}px" y="-9">${name}</text><text style="font-size:${f}px" y="10">${dims}</text>`:`<text style="font-size:${f}px">${two?name+' '+dims:free()&&nn&&name.length*fs*.5<span?name:dims}</text>`}</g></g>`}
  if(G.hc&&G.hr){const x=S.hx==='l'?gx:gx+G.C*u,y=S.hy==='t'?gy:gy+G.R*u;h+=`<rect x="${x+2}" y="${y+2}" width="${u/2-4}" height="${u/2-4}" fill="none" stroke="var(--floorink)" stroke-dasharray="3 3"><title>${tr("Vide : le modèle n'a pas de bac 0,5×0,5")}</title></rect>`}
  svg.innerHTML=h;
  const real=all.filter(b=>!gone(b)),area=real.reduce((s,b)=>s+b.w*b.h,0)*u*u/(L*P)*100,cnt={};
