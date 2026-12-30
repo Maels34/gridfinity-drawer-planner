@@ -3,6 +3,7 @@
 *[English version](README.md)*
 
 Préparez l'organisation d'un tiroir de cuisine en Gridfinity avant d'imprimer. Entrez les dimensions du tiroir, placez les bacs sur une vue de dessus à l'échelle, et obtenez la liste exacte des fichiers à imprimer.
+
 Accessible ici https://maels34.github.io/gridfinity-drawer-planner/
 ![Vue de dessus d'un tiroir rempli de bacs Gridfinity](docs/screenshot.jpg)
 
