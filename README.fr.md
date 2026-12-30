@@ -30,10 +30,6 @@ La page charge sa police depuis Google Fonts. Sans connexion, elle utilise une p
 
 S'il manque un ou deux millimètres pour une rangée de plus, cette option réduit la grille à 99,5 % en X et Y. Appliquez la même échelle à **tous** les bacs et à toutes les plaques, laissez Z à 100 %, et testez d'abord une plaque.
 
-## Hébergement avec GitHub Pages
-
-Dans le dépôt, ouvrez **Settings → Pages**, choisissez **Deploy from a branch**, puis `main` et `/ (root)`.
-
 ## Crédits
 
 Cet outil ne contient **aucun fichier 3D**. Téléchargez les modèles chez leurs auteurs :
