@@ -261,16 +261,18 @@ function draw(){
   h+=`<g transform="translate(${cx} ${cy})${rot}">${stack?`<text style="font-size:${f}px" y="-9">${name}</text><text style="font-size:${f}px" y="10">${dims}</text>`:`<text style="font-size:${f}px">${two?name+' '+dims:free()&&nn&&name.length*fs*.5<span?name:dims}</text>`}</g></g>`}
  if(G.hc&&G.hr){const x=S.hx==='l'?gx:gx+G.C*u,y=S.hy==='t'?gy:gy+G.R*u;h+=`<rect x="${x+2}" y="${y+2}" width="${u/2-4}" height="${u/2-4}" fill="none" stroke="var(--floorink)" stroke-dasharray="3 3"><title>${tr("Vide : le modèle n'a pas de bac 0,5×0,5")}</title></rect>`}
  svg.innerHTML=h;
- const real=all.filter(b=>!gone(b)),area=real.reduce((s,b)=>s+b.w*b.h,0)*u*u/(L*P)*100,cnt={};
- all.forEach(b=>pieces(b).forEach(q=>{const e=cnt[q.f]??={...q,q:0};e.q++}));
- const parts=Object.values(cnt).sort((a,b)=>a.p.localeCompare(b.p)||a.f.localeCompare(b.f)),tot=parts.reduce((s,e)=>s+e.q,0),pl=plates(),pg={};
+ const real=all.filter(b=>!gone(b)),area=real.reduce((s,b)=>s+b.w*b.h,0)*u*u/(L*P)*100,cnt={},asm={};
+ all.forEach(b=>{const ps=pieces(b);let to=cnt;if(ps.length>1){const z=spec(b),g=asm[z.w+'×'+z.l]??={z:fr(z.w,1)+'×'+z.l,n:0,c:{}};g.n++;to=g.c}
+  ps.forEach(q=>{(to[q.f]??={...q,q:0}).q++})});
+ const longs=Object.values(asm).map(g=>({...g,t:T(`Bac ${g.z}, en 2 morceaux à assembler${g.n>1?" (quantités totales ci-dessous)":""}`,`${g.z} bin, 2 parts to join${g.n>1?" (total quantities below)":""}`),l:Object.values(g.c)}));
+ const parts=Object.values(cnt).sort((a,b)=>a.p.localeCompare(b.p)||a.f.localeCompare(b.f)),tot=[...parts,...longs.flatMap(g=>g.l)].reduce((s,e)=>s+e.q,0),pl=plates(),pg={};
  pl.forEach(q=>{(pg[q.f]??={...q,q:0}).q++});const pls=Object.values(pg);
  $('stats').innerHTML=`<div><b>${fr(area,1)}${T(' %','%')}</b><span>${T('du fond occupé','of the floor used')}</span></div><div><b>${real.length}</b><span>${T('bacs','bins')}</span></div><div><b>${tot} + ${pl.length}</b><span>${T('pièces de bacs + plaques','bin parts + baseplates')}</span></div><div><b>${fr(G.c,1)} × ${fr(G.r,1)}</b><span>${T('cases de grille','grid cells')}</span></div>`;
  $('planlbl').textContent=T(`Plan ${S.plan} sur ${plans.length}`,`Layout ${S.plan} of ${plans.length}`);
  const ms={};p.missing.forEach(k=>ms[k]=(ms[k]||0)+1);
  $('msg').textContent=p.missing.length?T('Ne rentre pas : ','Does not fit: ')+Object.entries(ms).map(([k,n])=>`${n} × ${KN[k]}`).join(', ')+'.':'';
  const kept=p.bins.filter(b=>b.lock&&!gone(b)).length,nv=all.length-real.length;$('info').textContent=kept||nv?[kept?T(`${kept} bac${kept>1?'s':''} gardé${kept>1?'s':''} en place d'un plan à l'autre.`,`${kept} bin${kept>1?'s':''} locked in place across layouts.`):'',nv?T(`${nv} emplacement${nv>1?'s':''} laissé${nv>1?'s':''} vide${nv>1?'s':''}.`,`${nv} spot${nv>1?'s':''} left empty.`):''].join(' '):tr('Traits pointillés : deux bouts assemblés. Encoches claires : parois courbées. Trait blanc oblique : séparation d\'un bac double.');
- $('parts').innerHTML=parts.map(e=>`<tr><td>${e.q}</td><td>${e.f}${e.x?` <small style="color:var(--mute)">${T('(c’est un 1×4, mal nommé par l’auteur)','(this is a 1×4, misnamed by the author)')}</small>`:''}</td><td>${tr(e.p)}</td></tr>`).join('');
+ $('parts').innerHTML=longs.map(g=>`<tr><td>${g.n}</td><td colspan="2"><b>${g.t}</b></td></tr>`+g.l.map(e=>`<tr><td></td><td style="padding-left:16px">${e.q} × ${e.f}</td><td>${tr(e.p)}</td></tr>`).join('')).join('')+parts.map(e=>`<tr><td>${e.q}</td><td>${e.f}${e.x?` <small style="color:var(--mute)">${T('(c’est un 1×4, mal nommé par l’auteur)','(this is a 1×4, misnamed by the author)')}</small>`:''}${/ offset/.test(e.f)?` <small style="color:var(--mute)">${T('(bac double)','(double bin)')}</small>`:''}</td><td>${tr(e.p)}</td></tr>`).join('');
  const a=grid(L,P,false),z=grid(L,P,true),gain=z.c*z.r-a.c*a.r;
  $('scaletxt').textContent=gain>0?T(`La grille passe de ${fr(a.c,1)} × ${fr(a.r,1)} à ${fr(z.c,1)} × ${fr(z.r,1)} cases.`,`The grid goes from ${fr(a.c,1)} × ${fr(a.r,1)} to ${fr(z.c,1)} × ${fr(z.r,1)} cells.`):tr('Sans effet utile avec ces dimensions.');
  const mx=L-G.c*u,my=P-G.r*u;
@@ -283,7 +285,7 @@ function draw(){
  if(S.scale)N.unshift(T(`<b>Échelle.</b> Appliquez 99,5 % en X et Y à toutes les pièces, plaques comprises. Laissez Z à 100 %. Le jeu est de ${fr(my,1)} mm : mesurez la profondeur à plusieurs endroits et testez une plaque d'abord.`,`<b>Scale.</b> Apply 99.5% in X and Y to every part, baseplates included. Keep Z at 100%. The clearance is ${fr(my,1)} mm: measure the depth in several places and test one plate first.`));
  if(G.hc&&G.hr)N.push(T(`<b>Coin vide.</b> Un carré de 21 mm reste libre, car le modèle n'a pas de bac 0,5×0,5.`,`<b>Empty corner.</b> A 21 mm square stays free because the model has no 0.5×0.5 bin.`));
  $('notes').innerHTML=N.map(t=>`<p>${t}</p>`).join('');
- $('copy')._t=T(`Tiroir ${fr(L/10,1)} × ${fr(P/10,1)} cm, grille ${fr(G.c,1)} × ${fr(G.r,1)}${S.scale?', échelle XY 99,5 %':''}\n`,`Drawer ${fr(L/10,1)} × ${fr(P/10,1)} cm, grid ${fr(G.c,1)} × ${fr(G.r,1)}${S.scale?', XY scale 99.5%':''}\n`)+parts.map(e=>`${e.q} × ${e.f}  [${tr(e.p)}]`).join('\n')+'\n\n'+T('Plaques de base','Baseplates')+'\n'+pls.map(e=>`${e.q} × ${e.f}  [${SRC[e.s][0]}]`).join('\n');
+ $('copy')._t=T(`Tiroir ${fr(L/10,1)} × ${fr(P/10,1)} cm, grille ${fr(G.c,1)} × ${fr(G.r,1)}${S.scale?', échelle XY 99,5 %':''}\n`,`Drawer ${fr(L/10,1)} × ${fr(P/10,1)} cm, grid ${fr(G.c,1)} × ${fr(G.r,1)}${S.scale?', XY scale 99.5%':''}\n`)+longs.map(g=>`${g.n} × ${g.t}\n`+g.l.map(e=>`   ${e.q} × ${e.f}  [${tr(e.p)}]\n`).join('')).join('')+parts.map(e=>`${e.q} × ${e.f}  [${tr(e.p)}]`).join('\n')+'\n\n'+T('Plaques de base','Baseplates')+'\n'+pls.map(e=>`${e.q} × ${e.f}  [${SRC[e.s][0]}]`).join('\n');
  if(free()){const n=G.C*G.R-p.bins.reduce((a,b)=>a+b.w*b.h,0),o=(p.out||[]).length;say((n?T(`Il reste ${n} case${n>1?'s':''} libre${n>1?'s':''}.`,`${n} free cell${n>1?'s':''} left.`):tr('Toutes les cases entières sont remplies.'))+(o?T(` ${o} bloc${o>1?'s':''} ne rentre${o>1?'nt':''} plus et ${o>1?'sont mis':'est mis'} de côté.`,` ${o} block${o>1?'s no longer fit and are':' no longer fits and is'} set aside.`):''))}
  $('undo').disabled=!hist.length;panel();save()}
 const sig=q=>q.bins.map(t=>[t.x,t.y,t.w,t.h].join()).sort().join('|');
