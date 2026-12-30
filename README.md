@@ -30,10 +30,6 @@ The page loads its font from Google Fonts. Without a connection it uses a system
 
 If your drawer is only a millimetre or two short of one more row, this option scales the grid to 99.5% in X and Y. Apply the same scale to **every** bin and baseplate, keep Z at 100%, and test one plate first.
 
-## Host it with GitHub Pages
-
-In the repository, open **Settings → Pages**, choose **Deploy from a branch**, then select `main` and `/ (root)`.
-
 ## Credits
 
 This tool contains **no 3D files**. Download the models from their authors:
