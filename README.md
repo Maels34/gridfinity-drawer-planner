@@ -3,6 +3,7 @@
 *[Version française](README.fr.md)*
 
 Plan a kitchen drawer with Gridfinity bins before you print anything. Enter your drawer size, place the bins on a top view drawn to scale, and get the exact list of files to print.
+
 Accessible here https://maels34.github.io/gridfinity-drawer-planner/
 
 ![Top view of a drawer filled with Gridfinity bins](docs/screenshot.jpg)
