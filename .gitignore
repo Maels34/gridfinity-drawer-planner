@@ -1,0 +1,12 @@
+# The 3D models are not ours to share: never commit them
+*.stl
+*.STL
+*.3mf
+*.3MF
+*.step
+*.STEP
+*.stp
+*.gcode
+
+.DS_Store
+Thumbs.db

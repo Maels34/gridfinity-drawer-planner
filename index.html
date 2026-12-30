@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plan de tiroir Gridfinity</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10172a);--ink:light-dark(#14203c,#edf1fb);--mute:light-dark(#55607a,#a9b4cf);
+--line:light-dark(#ccd2df,#33405f);--field:light-dark(#f1f2f5,#19233c);
+--wood:light-dark(#d9a566,#8a5f2f);--floor:light-dark(#f3dfc0,#3a2c1c);--floorink:light-dark(#5e3d14,#f0d2a4);
+--accent:light-dark(#c8380b,#ff8a5c);--ok:light-dark(#1d3fae,#9db5ff);
+--c-couv:#1f48c7;--c-petit:#2f7fb8;--c-long:#14203c;--c-moyen:#5b3fa8;--c-vrac:#a8336b;--c-grand:#7a4a12;--c-dbl:#0b6670;--c-dbl3:#3f6a1c;--c-vide:var(--floor);--c-auto:#56617a;--c-demi:#8290ab}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Barlow Semi Condensed",system-ui,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:30px;line-height:1.1;margin:0 0 4px;font-weight:700}
+h2{font-size:21px;margin:0 0 10px;font-weight:700}
+p{margin:0}.sub{color:var(--mute);margin-bottom:18px;max-width:70ch}
+.main{display:grid;gap:28px;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);align-items:start}
+.view{position:sticky;top:12px}
+svg{display:block;width:100%;height:auto;max-height:72vh}
+.bin{cursor:grab;outline:none}svg{user-select:none;-webkit-user-select:none}svg.drag,svg.drag .bin{cursor:grabbing}.bin.up{opacity:.85}.bin:hover rect.b,.bin:focus-visible rect.b{stroke:var(--accent);stroke-width:4}
+.bin.lock rect.b{stroke:var(--accent);stroke-width:4}
+.bin text{fill:#fff;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.bin.vide text{fill:var(--floorink)}.bin.sel{touch-action:none}.bin.sel rect.b{stroke:#ffd23f;stroke-width:5}.bin text{paint-order:stroke;stroke-width:5px;stroke-linejoin:round}
+.touch{display:none}@media(pointer:coarse){.touch{display:inline}.mouse{display:none}}
+#panel{margin-top:10px;padding:12px 14px;background:var(--field);border-radius:8px}#panel[hidden]{display:none}#panel .btns{align-items:flex-end}#panel label{font-size:15px;color:var(--mute)}#panel select{display:block;width:auto;min-width:8em;color:var(--ink);background:var(--bg)}#panel button{background:var(--bg)}#panel button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.row select{width:auto;padding:2px 4px;min-height:30px;margin-left:4px;font-size:15px}
+.dim{fill:var(--mute);font-size:14px;text-anchor:middle}
+.plan{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin-top:12px}
+.info{min-height:3em;margin-top:8px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin:0 0 20px;padding:0 0 14px;border-bottom:1px solid var(--line)}
+.stats b{font-size:30px;line-height:1.1;display:block;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mute);font-size:15px}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:700;font-size:19px;padding:0;margin-bottom:6px}
+.row{display:grid;grid-template-columns:1fr 2.4em;gap:0 10px;padding:5px 0}
+.row label{grid-column:1}.row output{grid-row:1;grid-column:2;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.row input{grid-column:1/-1}.row small{color:var(--mute);font-size:15px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;border:1px solid var(--line)}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--ok)}
+input[type=number]{font:inherit;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button,select{font:inherit;font-weight:600;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:8px 14px;min-height:42px;cursor:pointer}
+select{width:100%}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.check input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--ok)}
+.warn{color:var(--accent);font-weight:600}
+.list{margin-top:36px;padding-top:22px;border-top:1px solid var(--line);display:grid;gap:28px;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr)}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--mute);font-weight:500}
+td,th{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}td:first-child{font-weight:700;width:3em}
+.notes p{margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+body.free .auto-only,body:not(.free) .free-only{display:none!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:6px 0 12px;max-width:100%}.seg button{padding:8px 11px}.seg button{border:0;border-radius:0;background:var(--field)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--mute);font-size:15px}footer a{color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.top .seg{margin:0}
+svg{overflow:visible}.view{z-index:2}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.chip{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:8px;min-width:46px;cursor:grab;font-size:15px;line-height:1}
+.chip i{display:block;border-radius:2px}
+#panel input{font:inherit;display:block;width:11em;min-height:42px;padding:8px;border:1px solid var(--line);border-radius:6px;color:var(--ink);background:var(--bg)}
+@media(max-width:760px){.main,.list{grid-template-columns:minmax(0,1fr)}.view{position:static}.bin text{font-size:17px}h1{font-size:26px}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="top"><h1>Plan de tiroir Gridfinity</h1><div class="seg" role="group" aria-label="Langue / Language"><button id="lfr" lang="fr" aria-label="Français">FR</button><button id="len" lang="en" aria-label="English">EN</button></div></div>
+<div class="seg" role="group" aria-label="Mode"><button id="mfree">Composer moi-même</button><button id="mauto">Plans automatiques</button></div>
+<p class="sub free-only">Vue de dessus, façade en bas. <span class="mouse">Prenez un bloc dans la liste et posez-le où vous voulez. Rien d'autre ne bouge. R tourne le bloc, Suppr l'enlève.</span><span class="touch">Touchez un bloc de la liste pour l'ajouter. Touchez un bloc du tiroir pour le choisir, puis faites-le glisser.</span></p>
+<p class="sub auto-only">Vue de dessus, façade en bas. Réglez ce que vous rangez, puis faites défiler les plans. <span class="mouse">Glissez un bac pour le déplacer (touche R pour le tourner). Cliquez dessus pour choisir ses options ou le supprimer.</span><span class="touch">Touchez un bac pour voir ses options ou le supprimer, puis faites-le glisser pour le déplacer.</span></p>
+<div class="main">
+ <div class="view">
+  <svg id="svg" role="group" aria-label="Plan du tiroir vu de dessus"></svg>
+  <div id="panel" hidden></div>
+  <div class="plan auto-only"><button id="prev" aria-label="Plan précédent">←</button>
+   <input type="range" id="plan" min="1" max="24" value="1" aria-label="Choisir le plan"><button id="next" aria-label="Plan suivant">→</button></div>
+  <p style="margin-top:4px"><b id="planlbl" class="auto-only"></b> <span id="msg" class="warn" role="status"></span></p>
+  <p class="info" id="info"></p>
+  <div class="btns" style="margin-top:0"><button id="undo" disabled>Annuler</button><button id="fill" class="free-only">Remplir les vides</button><button id="clear" class="free-only">Vider le tiroir</button><button id="tofree" class="auto-only">Modifier ce plan à la main</button></div>
+ </div>
+ <div>
+  <div class="stats" id="stats"></div>
+  <fieldset class="free-only"><legend>Blocs</legend><p style="color:var(--mute);margin-bottom:8px">1 case = 4,2 cm. Tailles en cases, largeur × longueur.</p>
+   <div class="seg" id="ptypes" role="group" aria-label="Type de bloc"></div><div class="chips" id="chips"></div></fieldset>
+  <fieldset id="needs" class="auto-only"><legend>Ce que je range</legend></fieldset>
+  <fieldset class="auto-only"><legend>Remplissage</legend>
+   <div class="row"><label for="size">Taille des bacs de complément</label><output id="sizeo"></output><input type="range" id="size" min="1" max="5"></div>
+   <div class="row"><label for="maxl">Longueur maximale d'une pièce <small id="maxmm"></small></label><output id="maxlo"></output><input type="range" id="maxl" min="4" max="6"></div>
+   <div class="two" style="margin-top:8px"><label>Sens des bacs<select id="dir"><option value="v">Profondeur</option><option value="h">Largeur</option><option value="m">Mixte</option></select></label>
+   <label>Parois<select id="wall"><option value="c">Courbées</option><option value="f">Pleines</option></select></label>
+   <label>Ouverture par défaut<select id="defv"><option value="a">a : large</option><option value="b">b : réduite</option><option value="c">c : étroite, décalée</option></select></label>
+</div>
+   <label class="check"><input type="checkbox" id="autod"><span>Bacs libres de 2 ou 3 de large en version double</span></label>
+  </fieldset>
+  <fieldset><legend>Tiroir</legend>
+   <div class="two"><label>Largeur (mm)<input type="number" id="L" min="150" max="1000"></label><label>Profondeur (mm)<input type="number" id="P" min="150" max="800"></label><label>Hauteur (mm)<input type="number" id="H" min="20" max="600"></label></div>
+   <label class="check"><input type="checkbox" id="demi"><span>Utiliser les demi-bacs (2 cm de large) sur les bords</span></label>
+   <label>Plus grande plaque imprimable<select id="bed"><option value="6">6 cases (plateau de 25,6 cm)</option><option value="5">5 cases (plateau de 22 cm)</option><option value="4">4 cases (plateau de 18 cm)</option></select></label>
+   <div class="two" style="margin-top:12px"><label><span id="hxl"></span><select id="hx"><option value="r">À droite</option><option value="l">À gauche</option></select></label>
+   <label><span id="hyl"></span><select id="hy"><option value="t">Au fond</option><option value="b">Devant</option></select></label></div>
+   <label class="check"><input type="checkbox" id="scale"><span>Imprimer bacs et plaques à 99,5 % en X et Y<br><small id="scaletxt" style="color:var(--mute);font-size:15px"></small></span></label>
+   <button id="reset">Tout réinitialiser</button>
+  </fieldset>
+ </div>
+</div>
+<div class="list">
+ <div><h2>Pièces à imprimer</h2><table><thead><tr><th>Qté</th><th>Fichier du modèle</th><th>Profil MakerWorld</th></tr></thead><tbody id="parts"></tbody><tbody id="plates"></tbody></table>
+ <div id="layout"></div>
+ <div class="btns"><button id="copy">Copier la liste</button></div></div>
+ <div class="notes"><h2>À savoir</h2><div id="notes"></div></div>
+</div>
+<footer><p><span>Modèles 3D :</span> <a href="https://makerworld.com/en/models/3033870-ultimate-gridfinity-kitchen-drawer-organizer-v2">Ultimate Gridfinity Kitchen Drawer Organizer v2</a> (Valorian), <a href="https://makerworld.com/en/models/26565-gridfinity-superlight-baseplates">Superlight Baseplates</a>, <a href="https://makerworld.com/en/models/100302-gridfinity-superlight-baseplates-half-grid-edge">Half Grid Edge</a> (KYZ Design).</p><p><span>Outil non officiel, sans lien avec ces auteurs. Il ne contient aucun fichier 3D : téléchargez-les sur MakerWorld et respectez leurs licences.</span></p></footer>
+</div>
+<script>
+"use strict";
+const EN={"Plus grande plaque imprimable":"Largest baseplate you can print","6 cases (plateau de 25,6 cm)":"6 cells (25.6 cm bed)","5 cases (plateau de 22 cm)":"5 cells (22 cm bed)","4 cases (plateau de 18 cm)":"4 cells (18 cm bed)","Modèles 3D :":"3D models:","Outil non officiel, sans lien avec ces auteurs. Il ne contient aucun fichier 3D : téléchargez-les sur MakerWorld et respectez leurs licences.":"Unofficial tool, not affiliated with these authors. It contains no 3D files: download them from MakerWorld and follow their licences.","Plan de tiroir Gridfinity":"Gridfinity drawer planner","Composer moi-même":"Build it myself","Plans automatiques":"Automatic layouts","Vue de dessus, façade en bas.":"Top view, drawer front at the bottom.","Prenez un bloc dans la liste et posez-le où vous voulez. Rien d'autre ne bouge. R tourne le bloc, Suppr l'enlève.":"Pick a block from the list and drop it where you want. Nothing else moves. R rotates the block, Delete removes it.","Touchez un bloc de la liste pour l'ajouter. Touchez un bloc du tiroir pour le choisir, puis faites-le glisser.":"Tap a block in the list to add it. Tap a block in the drawer to select it, then drag it.","Vue de dessus, façade en bas. Réglez ce que vous rangez, puis faites défiler les plans.":"Top view, drawer front at the bottom. Set what you store, then browse the layouts.","Glissez un bac pour le déplacer (touche R pour le tourner). Cliquez dessus pour choisir ses options ou le supprimer.":"Drag a bin to move it (R rotates it). Click it to change its options or remove it.","Touchez un bac pour voir ses options ou le supprimer, puis faites-le glisser pour le déplacer.":"Tap a bin to see its options or remove it, then drag it to move it.","Annuler":"Undo","Remplir les vides":"Fill the gaps","Vider le tiroir":"Empty the drawer","Modifier ce plan à la main":"Edit this layout by hand","Blocs":"Blocks","1 case = 4,2 cm. Tailles en cases, largeur × longueur.":"1 cell = 4.2 cm. Sizes in cells, width × length.","Ce que je range":"What I store","Remplissage":"Filling","Taille des bacs de complément":"Size of filler bins","Longueur maximale d'une pièce":"Longest single part","Sens des bacs":"Bin direction","Profondeur":"Depth","Largeur":"Width","Mixte":"Mixed","Parois":"Walls","Courbées":"Curved","Pleines":"Solid","Ouverture par défaut":"Default opening","a : large":"a: wide","b : réduite":"b: reduced","c : étroite, décalée":"c: narrow, off-centre","À droite":"Right","À gauche":"Left","Au fond":"Back","Devant":"Front","Bacs libres de 2 ou 3 de large en version double":"Use double bins for fillers 2 or 3 wide","Tiroir":"Drawer","Largeur (mm)":"Width (mm)","Profondeur (mm)":"Depth (mm)","Hauteur (mm)":"Height (mm)","Utiliser les demi-bacs (2 cm de large) sur les bords":"Use half bins (2 cm wide) along the edges","Imprimer bacs et plaques à 99,5 % en X et Y":"Print bins and baseplates at 99.5% in X and Y","Tout réinitialiser":"Reset everything","Pièces à imprimer":"Parts to print","Qté":"Qty","Fichier du modèle":"Model file","Profil MakerWorld":"MakerWorld profile","À savoir":"Good to know","Taille":"Size","Taille 2×7":"Size 2×7","Taille 2×2":"Size 2×2","Copier la liste":"Copy the list","Mode":"Mode","Plan du tiroir vu de dessus":"Drawer layout, top view","Plan précédent":"Previous layout","Choisir le plan":"Choose the layout","Plan suivant":"Next layout","Type de bloc":"Block type","Couverts":"Cutlery","Petits couverts":"Small cutlery","Bac double":"Double bin","Grand double":"Large double","Ustensiles longs":"Long utensils","Ustensiles moyens":"Medium utensils","Petit vrac":"Small items","Grand bac":"Large bin","Libre":"Filler","Demi-bac":"Half bin","Vide":"Empty","fourchettes, couteaux, cuillères":"forks, knives, spoons","cuillères à café":"teaspoons","deux compartiments, séparation oblique":"two compartments, slanted divider","louche, spatule, 2 bouts assemblés":"ladle, spatula, 2 end caps joined","pinces, économes, ciseaux":"tongs, peelers, scissors","bouchons, élastiques, pinces":"corks, rubber bands, clips","objets volumineux":"bulky items","Boîtes à parois courbées":"Curved-wall boxes","Boîtes à Parois Pleines":"Full-wall boxes","Demi-grilles":"Half grids","Flasques et bouchons d'extrémité":"End caps and blanks","Courbé":"Curved","Double":"Double","Plein":"Solid","Long":"Long","Demi":"Half","Demi-colonne":"Half column","Espace libre en largeur":"Free strip (width)","Demi-rangée":"Half row","Espace libre en profondeur":"Free strip (depth)","Ce bac est trop long pour ce sens.":"This bin is too long to turn this way.","Pas la place ici : un des bacs demandés ne rentrerait plus.":"No room here: one of the requested bins would no longer fit.","Relâchez pour poser. R : tourner. Échap : abandonner.":"Release to drop. R: rotate. Esc: cancel.","Relâchez près d'un bord qui a des demi-cases.":"Release near an edge that has half cells.","Relâchez pour changer l'ordre, ou de l'autre côté du tiroir pour y déplacer la bande.":"Release to change the order, or on the other side of the drawer to move the strip there.","Tiroir trop petit pour la grille.":"The drawer is too small for the grid.","Sans effet utile avec ces dimensions.":"No useful effect with these dimensions.","Traits pointillés : deux bouts assemblés. Encoches claires : parois courbées. Trait blanc oblique : séparation d'un bac double.":"Dashed line: two end caps joined. Light notches: curved walls. Slanted white line: divider of a double bin.","Liste copiée":"List copied","Copie impossible":"Could not copy","Le modèle ne dépasse pas 6 cases de large.":"The model goes up to 6 cells wide.","Pas la place de le tourner ici.":"No room to rotate it here.","Pas la place pour cette taille ici.":"No room for this size here.","Place déjà prise. Déplacez ou supprimez d'abord le bloc qui gêne.":"That spot is taken. Move or remove the block in the way first.","Pas de place pour ce demi-bac sur les bords.":"No room for this half bin along the edges.","Pas de demi-case avec ces dimensions.":"No half cells with these dimensions.","Façade":"Front","Bac":"Bin","Toutes les cases entières sont remplies.":"All full cells are filled.","b : étroite, décalée":"b: narrow, off-centre","b : étroite, centrée":"b: narrow, centred","b : moyenne, centrée":"b: medium, centred","Gardé en place":"Locked in place","Garder en place":"Lock in place","Remettre un bac":"Put a bin back","Tourner":"Rotate","Intérieur":"Inside","Simple":"Single","Ouverture":"Opening","Retourner":"Flip","Supprimer":"Remove","Dupliquer":"Duplicate","Nom":"Name","Fourchettes":"Forks","Longueur":"Length","Vide : le modèle n'a pas de bac 0,5×0,5":"Empty: the model has no 0.5×0.5 bin"};
+let LANG='fr';const T=(f,e)=>LANG==='en'?e:f,tr=f=>LANG==='en'?EN[f]||f:f;
+const $=id=>document.getElementById(id), fr=(n,d=0)=>n.toLocaleString(LANG==='en'?'en-US':'fr-FR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const KINDS=[
+ {id:'couv',n:'Couverts',w:1,l:5,d:4,max:10,t:'fourchettes, couteaux, cuillères'},
+ {id:'petit',n:'Petits couverts',w:1,l:4,d:2,max:8,t:'cuillères à café'},
+ {id:'dbl',n:'Bac double',w:2,l:5,d:1,max:5,t:'deux compartiments, séparation oblique'},
+ {id:'dbl3',n:'Grand double',w:3,l:5,d:0,max:3,t:'deux compartiments, séparation oblique'},
+ {id:'long',n:'Ustensiles longs',w:2,l:7,d:1,max:4,t:'louche, spatule, 2 bouts assemblés'},
+ {id:'moyen',n:'Ustensiles moyens',w:2,l:5,d:0,max:4,t:'pinces, économes, ciseaux'},
+ {id:'vrac',n:'Petit vrac',w:2,l:2,d:2,max:8,t:'bouchons, élastiques, pinces'},
+ {id:'grand',n:'Grand bac',w:3,l:3,d:0,max:4,t:'objets volumineux'}];
+const KF={...Object.fromEntries(KINDS.map(k=>[k.id,k.n])),auto:'Libre',demi:'Demi-bac',vide:'Vide'},KN={...KF};
+const DEF={plan:1,size:3,maxl:6,dir:'v',wall:'c',v:'a',len:{couv:5,petit:4,dbl:5,dbl3:5,moyen:5,grand:3},autod:false,hlock:null,demi:true,bed:6,hx:'r',hy:'t',lang:null,L:491,P:338,H:124,scale:false,m:2,mode:'free',free:null,pt:'c',locks:[],n:Object.fromEntries(KINDS.map(k=>[k.id,k.d]))};
+const KEY='tiroir-gridfinity-v1';let S=structuredClone(DEF);
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o,n:{...Object.fromEntries(KINDS.map(k=>[k.id,0])),...o.n}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+$('needs').insertAdjacentHTML('beforeend',KINDS.map(k=>`<div class="row"><label for="n-${k.id}"><i class="sw" style="background:var(--c-${k.id})"></i>${k.n} <small>${k.t}</small></label><output id="o-${k.id}"></output><input type="range" id="n-${k.id}" min="0" max="${k.max}">${DEF.len[k.id]?`<small style="grid-column:1/-1">Taille <select id="l-${k.id}" aria-label="Taille : ${k.n}">${[3,4,5,6].map(l=>`<option value="${l}">${k.w}×${l}</option>`).join('')}</select></small>`:`<small style="grid-column:1/-1">Taille ${k.w}×${k.l}</small>`}</div>`).join(''));
+const klen=k=>S.len[k.id]||k.l;
+
+function grid(L,P,scale){const u=42*(scale?.995:1),k=S.demi?2:1,c=Math.floor(L/u*k+1e-6)/k,r=Math.floor(P/u*k+1e-6)/k;
+ return{u,c,r,C:Math.floor(c),R:Math.floor(r),hc:c%1>0,hr:r%1>0}}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function split(n,max,r){ // découpe d'une bande en longueurs entières ; évite les restes de 1
+ const o=[];while(n>0){let c=[];for(let k=1;k<=Math.min(max,n);k++)if(n-k!==1&&(k>1||n===1))c.push(k);if(!c.length)c=[Math.min(max,n)];
+  const k=c[Math.min(c.length-1,Math.floor(Math.pow(r(),.5)*c.length))];o.push(k);n-=k}return o}
+const props=b=>Object.fromEntries(['v','dbl','wall','flip','name'].filter(k=>b[k]!==undefined).map(k=>[k,b[k]]));
+const TARGET=[0,1.5,2.5,4,6.5,10];
+
+function attempt(g,r,fix=S.locks){
+ const {C,R}=g,occ=new Uint8Array(C*R),out=[];let missing=[];
+ const free=(x,y,w,h)=>{if(x<0||y<0||x+w>C||y+h>R)return false;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(occ[j*C+i])return false;return true};
+ const put=(k,x,y,w,h,lock,o)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)occ[j*C+i]=1;out.push({...props(o||{}),k,x,y,w,h,lock:!!lock})};
+ const left={...S.n};
+ for(const b of fix)if(free(b.x,b.y,b.w,b.h)&&fits(b)){put(b.k,b.x,b.y,b.w,b.h,b.lock!==false,b);if(left[b.k]>0)left[b.k]--}
+ const todo=[];KINDS.forEach(k=>{for(let i=0;i<left[k.id];i++)todo.push(k)});
+ const jit={};KINDS.forEach(k=>jit[k.id]=k.w*klen(k)*(.6+r()*.8)+(k.id==='long'?20:0));todo.sort((a,b)=>jit[b.id]-jit[a.id]);
+ const cell=(i,j)=>i<0||j<0||i>=C||j>=R||occ[j*C+i];
+ for(const k of todo){
+  const l=k.id==='long'?k.l:Math.min(klen(k),S.maxl);
+  let or=S.dir==='v'?[[k.w,l]]:S.dir==='h'?[[l,k.w]]:[[k.w,l],[l,k.w]];if(k.w===l)or=[[l,l]];
+  let best=null,bs=-1;
+  const scan=()=>{for(const[w,h]of or)for(let y=0;y+h<=R;y++)for(let x=0;x+w<=C;x++)if(free(x,y,w,h)){
+   let s=0;for(let i=x;i<x+w;i++)s+=(cell(i,y-1)?1:0)+(cell(i,y+h)?1:0);for(let j=y;j<y+h;j++)s+=(cell(x-1,j)?1:0)+(cell(x+w,j)?1:0);
+   s=s/(2*(w+h))+r()*.25;if(out.some(b=>b.k===k.id&&b.w===w&&b.h===h&&((b.y===y&&(b.x+b.w===x||x+w===b.x))||(b.x===x&&(b.y+b.h===y||y+h===b.y)))))s+=.35;
+   if(s>bs){bs=s;best=[x,y,w,h]}}};
+  scan();if(!best&&S.dir!=='m'){or=or.map(([a,b])=>[b,a]);scan()}
+  if(best)put(k.id,...best);else missing.push(k.id)}
+ const T=TARGET[S.size];
+ for(let y=0;y<R;y++)for(let x=0;x<C;x++)if(!occ[y*C+x]){
+  const c=[];let tot=0;
+  for(let w=1;w<=S.maxl;w++)for(let h=1;h<=S.maxl;h++)if(free(x,y,w,h)){
+   const a=w*h,asp=Math.max(w,h)/Math.min(w,h);
+   let q=Math.exp(-Math.abs(Math.log(a/T))*1.8)*(asp>4?.4:1);
+   if(S.dir==='v'&&w>h||S.dir==='h'&&h>w)q*=.35;
+   if(!free(x+w,y,1,h))q*=2.2;if(!free(x,y+h,w,1))q*=2.2;
+   c.push([q,w,h]);tot+=q}
+  let z=r()*tot,p=c[0];for(const e of c){z-=e[0];if(z<=0){p=e;break}}
+  put('auto',x,y,p[1],p[2])}
+ const autos=out.filter(b=>b.k==='auto'),ed=new Set;out.forEach(b=>{ed.add('x'+b.x);ed.add('y'+b.y)});
+ let score=missing.length*1000+ed.size*1.2;
+ autos.forEach(b=>{const a=b.w*b.h;score+=Math.abs(Math.log(a/T))*2+(a===1&&S.size>1?4:0)});
+ return{bins:out,missing,score}}
+function fits(b){return free()||b.k==='vide'||b.k==='long'||Math.max(b.w,b.h)<=S.maxl}
+
+const free=()=>S.mode==='free',esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let G,V,plans=[],hist=[];
+function solve(){
+ G=grid(S.L,S.P,S.scale);plans=[];if(G.C<1||G.R<1)return;if(free()){settle();return}
+ S.locks=S.locks.filter(b=>b.x+b.w<=G.C&&b.y+b.h<=G.R&&fits(b));
+ const seen=new Map;
+ for(let i=0;i<700;i++){const p=attempt(G,rng(i*7919+13));
+  const sig=p.bins.map(b=>[b.x,b.y,b.w,b.h,b.k].join()).sort().join('|');if(!seen.has(sig)){p.seed=i;seen.set(sig,p)}}
+ plans=[...seen.values()].sort((a,b)=>a.score-b.score);const m=plans[0].missing.length;
+ plans=plans.filter(p=>p.missing.length===m).slice(0,24);
+ const H=S.hlock,sum=(c,k)=>H.filter(b=>b.col===c).reduce((n,b)=>n+b[k],0);
+ if(H&&(sum(1,'h')!==(G.hc?G.R:0)||sum(0,'w')!==(G.hr?G.C:0)||H.some(b=>Math.max(b.w,b.h)>S.maxl)))S.hlock=null;
+ for(const p of plans){const r=rng(p.seed+99);if(S.hlock){p.half=structuredClone(S.hlock);continue}p.half=[];
+  if(G.hc){let y=0;for(const n of split(G.R,S.maxl,r)){p.half.push({k:'demi',col:1,y,w:.5,h:n});y+=n}}
+  if(G.hr){let x=0;for(const n of split(G.C,S.maxl,r)){p.half.push({k:'demi',col:0,x,w:n,h:.5});x+=n}}}}
+
+// Géométrie relevée sur les 44 pièces de « Curved Box » (mesures uniquement)
+const variants=(w,l,d)=>l<4?[]:l===4||d&&w===2&&l===5?['a','b']:['a','b','c'];
+const opening=(l,v)=>v==='b'?[2,l===6?4:3]:v==='c'?[3,4]:[1,l-1]; // en cases depuis le bout
+const gone=b=>b.k==='vide'||!!b.off;
+function spec(b){const w=Math.min(b.w,b.h),l=Math.max(b.w,b.h),can=!gone(b)&&w<=3&&l>=3&&l<=6,canD=can&&w>=2;
+ const dbl=canD&&(b.dbl??(b.k==='dbl'||b.k==='dbl3'||b.k==='auto'&&S.autod)),curved=can&&(dbl||(b.wall||S.wall)==='c');
+ const vs=curved?variants(w,l,dbl):[],want=b.v||S.v,v=vs.length?(vs.includes(want)?want:'a'):'';
+ return{w,l,can,canD,dbl,curved,vs,v,flip:!!b.flip}}
+function pieces(b){ // fichiers réellement présents dans le modèle
+ const{w,l,dbl,curved,v}=spec(b),n=w+'x'+l,half=w===.5;
+ if(gone(b))return[];
+ if(l>6)return[Math.ceil(l/2),Math.floor(l/2)].map(q=>({f:`${w}x${q} - end cap`,p:"Flasques et bouchons d'extrémité"}));
+ if(!curved)return[{f:n+(half?' - half full box':' - full box'),p:half?'Demi-grilles':'Boîtes à Parois Pleines'}];
+ const bad=w===1&&l===4; // le 1x4 est publié sous le nom 1x3 a / b
+ return[{f:(bad?'1x3':n)+' - curved box'+(dbl?' offset':'')+(v?' '+v:''),p:half?'Demi-grilles':'Boîtes à parois courbées',x:bad}]}
+
+// ---- plaques de base (tailles publiées des modèles 26565 et 100302) ----
+const M='https://makerworld.com/'+'fr/models/',SRC=[['Superlight Baseplates',M+'26565-gridfinity-superlight-baseplates#profileId-23222'],['Half Grid Edge',M+'100302-gridfinity-superlight-baseplates-half-grid-edge'],['Half Grid Edge, 1.5x / 0.5x',M+'100302-gridfinity-superlight-baseplates-half-grid-edge#profileId-4383646'],['Half Grid Edge, 2.5x2.5 – 3.5x3.5',M+'100302-gridfinity-superlight-baseplates-half-grid-edge#profileId-975280']];
+function plateFile(w,h){const hw=w%1>0,hh=h%1>0,a=Math.min(w,h),b=Math.max(w,h);
+ if(!hw&&!hh)return{f:`Baseplate - Superlight - ${a}x${b}`,s:0,ok:b>1&&b<=6};
+ if(hw&&hh)return{f:`${a}x${b}`,s:3,ok:a>=2.5&&b<=3.5};
+ const d=hw?w:h,n=hw?h:w;return d<2?{f:`${d}x${n}`,s:2,ok:n<=6}:{f:`Baseplate - SL H - ${d}x${n}`,s:1,ok:n>=2&&n<=6&&d<=5.5}}
+function plates(){const{c,r}=G,bed=S.bed,ints=n=>{const k=Math.ceil(n/bed),o=[];for(let i=k;i>0;i--){const t=Math.ceil(n/i);o.push(t);n-=t}return o};
+ const cuts=n=>{if(n%1===0)return[ints(n)];const o=[];for(let h=.5;h<=Math.min(bed,n);h++)o.push([...ints(n-h),h]);return o};
+ const rows=(X,Y,x0=0,y0=0)=>{const o=[];let y=y0;for(const h of Y){let x=x0;for(const w of X){o.push({x,y,w,h});x+=w}y+=h}return o};
+ const cand=[];for(const X of cuts(c))for(const Y of cuts(r))cand.push(rows(X,Y));
+ if(G.hc&&G.hr)for(const a of[2.5,3.5])for(const b of[2.5,3.5])if(a<=c&&b<=r&&a<=bed&&b<=bed)for(const X of cuts(c))cand.push([...rows(X,ints(r-b)),...rows([...ints(c-a),a],[b],0,r-b)]);
+ const cost=l=>l.reduce((n,q)=>n+1+(plateFile(q.w,q.h).ok?0:100)-Math.min(q.w,q.h)/1000,0);
+ const best=cand.sort((a,b)=>cost(a)-cost(b))[0];
+ return best.map(q=>({...q,...plateFile(q.w,q.h),x:G.hc&&S.hx==='l'?c-q.x-q.w:q.x,y:G.hr&&S.hy==='t'?r-q.y-q.h:q.y}))}
+function draw(){
+ document.body.classList.toggle('free',free());$('mfree').setAttribute('aria-pressed',free());$('mauto').setAttribute('aria-pressed',!free());palette();
+ const L=S.L,P=S.P,m=34,svg=$('svg');svg.setAttribute('viewBox',`${-m} ${-m} ${L+2*m} ${P+2*m+16}`);
+ for(const[k,v]of[['plan',S.plan],['size',S.size],['maxl',S.maxl],['dir',S.dir],['wall',S.wall],['hx',S.hx],['hy',S.hy],['bed',S.bed]])$(k).value=v;
+ if(document.activeElement!==$('L'))$('L').value=L;if(document.activeElement!==$('P'))$('P').value=P;if(document.activeElement!==$('H'))$('H').value=S.H;$('scale').checked=S.scale;$('autod').checked=S.autod;
+ KINDS.forEach(k=>{$('n-'+k.id).value=S.n[k.id];$('o-'+k.id).textContent=S.n[k.id];if($('l-'+k.id))$('l-'+k.id).value=klen(k)});$('defv').value=S.v;
+ $('sizeo').textContent=S.size;$('maxlo').textContent=S.maxl;$('maxmm').textContent=`(${fr(S.maxl*G.u-.5,1)} mm)`;
+ $('hx').disabled=S.demi&&!G.hc;$('hy').disabled=S.demi&&!G.hr;$('demi').checked=S.demi;$('hxl').textContent=S.demi?tr('Demi-colonne'):tr('Espace libre en largeur');$('hyl').textContent=S.demi?tr('Demi-rangée'):tr('Espace libre en profondeur');
+ if(!plans.length){svg.innerHTML='';$('msg').textContent=tr('Tiroir trop petit pour la grille.');$('layout').innerHTML=$('plates').innerHTML=$('stats').innerHTML=$('parts').innerHTML=$('notes').innerHTML='';return}
+ S.plan=Math.min(S.plan,plans.length);$('plan').max=plans.length;$('plan').value=S.plan;
+ const p=plans[S.plan-1],u=G.u,gx=S.demi?(L-G.c*u)/2:S.hx==='l'?L-G.c*u:0,gy=S.demi?(P-G.r*u)/2:S.hy==='t'?P-G.r*u:0,ox=gx+(G.hc&&S.hx==='l'?u/2:0),oy=gy+(G.hr&&S.hy==='t'?u/2:0);
+ const all=p.bins.map((b,i)=>({...b,i,X:ox+b.x*u,Y:oy+b.y*u})).concat(p.half.map((b,hi)=>b.col?{...b,hi,X:S.hx==='l'?gx:gx+G.C*u,Y:oy+b.y*u}:{...b,hi,X:ox+b.x*u,Y:S.hy==='t'?gy:gy+G.R*u}));
+ V={ox,oy,gx,gy,u};const fs=innerWidth<760?17:14;
+ let h=`<rect x="-14" y="-14" width="${L+28}" height="${P+28}" rx="4" fill="var(--wood)"/><rect width="${L}" height="${P}" fill="var(--floor)"/>`;
+ h+=`<text class="dim" x="${L/2}" y="-20">${fr(L/10,1)} cm</text><text class="dim" transform="translate(-20 ${P/2}) rotate(-90)">${fr(P/10,1)} cm</text><text class="dim" x="${L/2}" y="${P+32}">${tr('Façade')}</text>`;
+ if(free()){let c='';for(let j=0;j<G.R;j++)for(let i=0;i<G.C;i++)c+=`M${ox+i*u+2} ${oy+j*u+2}h${u-4}v${u-4}h${4-u}z`;const X=S.hx==='l'?gx:gx+G.C*u,Y=S.hy==='t'?gy:gy+G.R*u;
+  if(G.hc)for(let j=0;j<G.R;j++)c+=`M${X+2} ${oy+j*u+2}h${u/2-4}v${u-4}h${4-u/2}z`;if(G.hr)for(let i=0;i<G.C;i++)c+=`M${ox+i*u+2} ${Y+2}h${u-4}v${u/2-4}h${4-u}z`;
+  h+=`<path d="${c}" fill="none" stroke="var(--floorink)" opacity=".3"/>`}
+ for(const b of all){
+  const w=b.w*u-.5,ht=b.h*u-.5,x=b.X+.25,y=b.Y+.25,cx=x+w/2,cy=y+ht/2,ver=ht>w,pc=pieces(b),sp=spec(b),{curved,dbl:db}=sp;
+  const dims=`${fr(Math.min(b.w,b.h),1)}×${Math.max(b.w,b.h)}`,vd=gone(b),kk=vd?'vide':b.k,name=free()?esc(b.name||''):KN[kk],nn=!!name&&(free()||b.k!=='auto'&&b.k!=='demi'),lab=`${name||tr('Bac')}, ${dims}${db?' double':''}${sp.v?T(', ouverture ',', opening ')+sp.v:''}, ${fr(w,1)} × ${fr(ht,1)} mm`;
+  h+=`<g class="bin${vd?' vide':b.lock?' lock':''}${isSel(b)?' sel':''}" ${b.k==='demi'?`data-h="${b.hi}"`:`data-i="${b.i}"`} tabindex="0" role="button" data-t="${lab}" aria-label="${lab}"><title>${lab}</title><rect class="b" x="${x+1}" y="${y+1}" width="${w-2}" height="${ht-2}" rx="4" fill="var(--c-${kk})" ${vd?'stroke="var(--floorink)" stroke-dasharray="5 5"':`stroke="#fff" stroke-opacity="${b.lock?1:.55}"`} stroke-width="1.5"/>`;
+  if(pc.length>1){const a=Math.ceil(Math.max(b.w,b.h)/2)*u;h+=ver?`<path d="M${x+3} ${y+a}h${w-6}" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>`:`<path d="M${x+a} ${y+3}v${ht-6}" stroke="#fff" stroke-dasharray="6 5" opacity=".7"/>`}
+  if(curved){const N=ver?ht:w,W=ver?w:ht;let[o1,o2]=opening(sp.l,sp.v);o1=o1*u-9;o2=o2*u+8;if(sp.flip)[o1,o2]=[N-o2,N-o1];
+   const at=(l,t)=>ver?(x+t)+' '+(y+l):(x+l)+' '+(y+t);
+   h+=`<path d="M${at(o1,1)}L${at(o2,1)}M${at(o1,W-1)}L${at(o2,W-1)}" stroke="var(--floor)" stroke-width="5"/>`;
+   if(db){const f=sp.w===2?[.4,.61]:[.435,.57],c=l=>W*(f[0]+(f[1]-f[0])*l/N);h+=`<path d="M${at(3,c(3))}L${at(o1,c(o1))}M${at(o2,c(o2))}L${at(N-3,c(N-3))}" stroke="#fff" stroke-width="3"/>`}}
+  const long=Math.max(w,ht),sh=Math.min(w,ht),rot=ver&&(w<90||db)?` rotate(-90)`:'',span=rot?ht:w;
+  const two=name.length*fs*.5+45<span&&nn,f=sh<25?12:fs;
+  const stack=!two&&!rot&&!db&&ht>70&&nn&&name.length*fs*.5<span;
+  h+=`<g transform="translate(${cx} ${cy})${rot}" stroke="var(--c-${kk})">${stack?`<text style="font-size:${f}px" y="-9">${name}</text><text style="font-size:${f}px" y="10">${dims}</text>`:`<text style="font-size:${f}px">${two?name+' '+dims:free()&&nn&&name.length*fs*.5<span?name:dims}</text>`}</g></g>`}
+ if(G.hc&&G.hr){const x=S.hx==='l'?gx:gx+G.C*u,y=S.hy==='t'?gy:gy+G.R*u;h+=`<rect x="${x+2}" y="${y+2}" width="${u/2-4}" height="${u/2-4}" fill="none" stroke="var(--floorink)" stroke-dasharray="3 3"><title>${tr("Vide : le modèle n'a pas de bac 0,5×0,5")}</title></rect>`}
+ svg.innerHTML=h;
+ const real=all.filter(b=>!gone(b)),area=real.reduce((s,b)=>s+b.w*b.h,0)*u*u/(L*P)*100,cnt={};
+ all.forEach(b=>pieces(b).forEach(q=>{const e=cnt[q.f]??={...q,q:0};e.q++}));
+ const parts=Object.values(cnt).sort((a,b)=>a.p.localeCompare(b.p)||a.f.localeCompare(b.f)),tot=parts.reduce((s,e)=>s+e.q,0),pl=plates(),pg={};
+ pl.forEach(q=>{(pg[q.f]??={...q,q:0}).q++});const pls=Object.values(pg);
+ $('stats').innerHTML=`<div><b>${fr(area,1)}${T(' %','%')}</b><span>${T('du fond occupé','of the floor used')}</span></div><div><b>${real.length}</b><span>${T('bacs','bins')}</span></div><div><b>${tot} + ${pl.length}</b><span>${T('pièces de bacs + plaques','bin parts + baseplates')}</span></div><div><b>${fr(G.c,1)} × ${fr(G.r,1)}</b><span>${T('cases de grille','grid cells')}</span></div>`;
+ $('planlbl').textContent=T(`Plan ${S.plan} sur ${plans.length}`,`Layout ${S.plan} of ${plans.length}`);
+ const ms={};p.missing.forEach(k=>ms[k]=(ms[k]||0)+1);
+ $('msg').textContent=p.missing.length?T('Ne rentre pas : ','Does not fit: ')+Object.entries(ms).map(([k,n])=>`${n} × ${KN[k]}`).join(', ')+'.':'';
+ const kept=p.bins.filter(b=>b.lock&&!gone(b)).length,nv=all.length-real.length;$('info').textContent=kept||nv?[kept?T(`${kept} bac${kept>1?'s':''} gardé${kept>1?'s':''} en place d'un plan à l'autre.`,`${kept} bin${kept>1?'s':''} locked in place across layouts.`):'',nv?T(`${nv} emplacement${nv>1?'s':''} laissé${nv>1?'s':''} vide${nv>1?'s':''}.`,`${nv} spot${nv>1?'s':''} left empty.`):''].join(' '):tr('Traits pointillés : deux bouts assemblés. Encoches claires : parois courbées. Trait blanc oblique : séparation d\'un bac double.');
+ $('parts').innerHTML=parts.map(e=>`<tr><td>${e.q}</td><td>${e.f}${e.x?` <small style="color:var(--mute)">${T('(c’est un 1×4, mal nommé par l’auteur)','(this is a 1×4, misnamed by the author)')}</small>`:''}</td><td>${tr(e.p)}</td></tr>`).join('');
+ const a=grid(L,P,false),z=grid(L,P,true),gain=z.c*z.r-a.c*a.r;
+ $('scaletxt').textContent=gain>0?T(`La grille passe de ${fr(a.c,1)} × ${fr(a.r,1)} à ${fr(z.c,1)} × ${fr(z.r,1)} cases.`,`The grid goes from ${fr(a.c,1)} × ${fr(a.r,1)} to ${fr(z.c,1)} × ${fr(z.r,1)} cells.`):tr('Sans effet utile avec ces dimensions.');
+ const mx=L-G.c*u,my=P-G.r*u;
+ $('plates').innerHTML=`<tr><th colspan="3" style="padding-top:20px;color:var(--ink);font-weight:700;font-size:19px">${T('Plaques de base','Baseplates')}</th></tr>`+pls.map(e=>`<tr><td>${e.q}</td><td>${e.f}${e.ok?'':` <small class="warn">${T('(taille absente des modèles)','(size missing from the models)')}</small>`}</td><td><a href="${SRC[e.s][1].replace('/fr/','/'+LANG+'/')}" target="_blank" rel="noopener" style="color:var(--ok)">${SRC[e.s][0]}</a></td></tr>`).join('');
+ $('layout').innerHTML=`<p style="margin:18px 0 6px;font-weight:700">${T('Pose des plaques, façade en bas','Baseplate layout, drawer front at the bottom')}</p><svg viewBox="-1 -1 ${G.c*42+2} ${G.r*42+2}" role="img" aria-label="${T('Pose des plaques','Baseplate layout')}" style="max-width:440px">`+pl.map(q=>`<rect x="${q.x*42+1}" y="${q.y*42+1}" width="${q.w*42-2}" height="${q.h*42-2}" rx="3" fill="var(--floor)" stroke="var(--floorink)" stroke-width="2"/><text x="${(q.x+q.w/2)*42}" y="${(q.y+q.h/2)*42}" text-anchor="middle" dominant-baseline="central" fill="var(--floorink)" font-weight="700" font-size="${Math.min(q.w,q.h)<1.6?11:22}">${fr(q.w,1)}×${fr(q.h,1)}</text>`).join('')+'</svg>';
+ const N=[T(`<b>Marges.</b> Il reste ${fr(mx,1)} mm en largeur et ${fr(my,1)} mm en profondeur, à caler avec des entretoises.`,`<b>Margins.</b> ${fr(mx,1)} mm is left in width and ${fr(my,1)} mm in depth, to be filled with spacers.`),
+ T(`<b>Plaques de base.</b> Imprimez-les à la même échelle que les bacs${S.scale?' (99,5 % en X et Y)':' (100 %)'}. Commencez par une seule plaque pour vérifier qu'elle rentre.`,`<b>Baseplates.</b> Print them at the same scale as the bins${S.scale?' (99.5% in X and Y)':' (100%)'}. Start with a single plate to check that it fits.`),
+ S.H>=70?T(`<b>Hauteur.</b> L'auteur demande au moins 70 mm. Avec ${S.H} mm, il reste environ ${fr((S.H-70)/10,1)} cm au-dessus des bacs.`,`<b>Height.</b> The author asks for at least 70 mm. With ${S.H} mm, about ${fr((S.H-70)/10,1)} cm is left above the bins.`):T(`<b>Hauteur insuffisante.</b> L'auteur demande au moins 70 mm et le tiroir en fait ${S.H}. Vérifiez le dégagement au-dessus.`,`<b>Not enough height.</b> The author asks for at least 70 mm and the drawer is ${S.H} mm. Check the clearance above it.`)];
+ if(!S.scale&&z.r>a.r)N.unshift(T(`<b>À ${fr((a.r+(S.demi?.5:1))*42-P,1)} mm près en profondeur,</b> une ${S.demi?'demi-rangée':'rangée'} de plus passerait. L'option 99,5 % la fait rentrer.`,`<b>Only ${fr((a.r+(S.demi?.5:1))*42-P,1)} mm short in depth</b> for one more ${S.demi?'half row':'row'}. The 99.5% option makes it fit.`));
+ if(S.scale)N.unshift(T(`<b>Échelle.</b> Appliquez 99,5 % en X et Y à toutes les pièces, plaques comprises. Laissez Z à 100 %. Le jeu est de ${fr(my,1)} mm : mesurez la profondeur à plusieurs endroits et testez une plaque d'abord.`,`<b>Scale.</b> Apply 99.5% in X and Y to every part, baseplates included. Keep Z at 100%. The clearance is ${fr(my,1)} mm: measure the depth in several places and test one plate first.`));
+ if(G.hc&&G.hr)N.push(T(`<b>Coin vide.</b> Un carré de 21 mm reste libre, car le modèle n'a pas de bac 0,5×0,5.`,`<b>Empty corner.</b> A 21 mm square stays free because the model has no 0.5×0.5 bin.`));
+ $('notes').innerHTML=N.map(t=>`<p>${t}</p>`).join('');
+ $('copy')._t=T(`Tiroir ${fr(L/10,1)} × ${fr(P/10,1)} cm, grille ${fr(G.c,1)} × ${fr(G.r,1)}${S.scale?', échelle XY 99,5 %':''}\n`,`Drawer ${fr(L/10,1)} × ${fr(P/10,1)} cm, grid ${fr(G.c,1)} × ${fr(G.r,1)}${S.scale?', XY scale 99.5%':''}\n`)+parts.map(e=>`${e.q} × ${e.f}  [${tr(e.p)}]`).join('\n')+'\n\n'+T('Plaques de base','Baseplates')+'\n'+pls.map(e=>`${e.q} × ${e.f}  [${SRC[e.s][0]}]`).join('\n');
+ if(free()){const n=G.C*G.R-p.bins.reduce((a,b)=>a+b.w*b.h,0),o=(p.out||[]).length;say((n?T(`Il reste ${n} case${n>1?'s':''} libre${n>1?'s':''}.`,`${n} free cell${n>1?'s':''} left.`):tr('Toutes les cases entières sont remplies.'))+(o?T(` ${o} bloc${o>1?'s':''} ne rentre${o>1?'nt':''} plus et ${o>1?'sont mis':'est mis'} de côté.`,` ${o} block${o>1?'s no longer fit and are':' no longer fits and is'} set aside.`):''))}
+ $('undo').disabled=!hist.length;panel();save()}
+const sig=q=>q.bins.map(t=>[t.x,t.y,t.w,t.h].join()).sort().join('|');
+// ---- mode libre ----
+const span=b=>b.col?[b.y,b.h]:[b.x,b.w];
+const halfOk=(b,list)=>{const[a,n]=span(b);return(b.col?G.hc:G.hr)&&a>=0&&a+n<=(b.col?G.R:G.C)&&!list.some(o=>{const[c,m]=span(o);return o.col===b.col&&a<c+m&&c<a+n})};
+const binOk=(b,list)=>b.x>=0&&b.y>=0&&b.x+b.w<=G.C&&b.y+b.h<=G.R&&!list.some(o=>over(o,b));
+function settle(){ // ce qui ne rentre plus est mis de côté, et revient si la place revient
+ const f=S.free,bins=[],half=[],out=[];
+ for(const b of[...f.bins,...f.half,...(f.out||[])])b.k==='demi'?(halfOk(b,half)?half:out).push(b):(binOk(b,bins)?bins:out).push(b);
+ S.free={bins,half,out,missing:[]};S.plan=1;plans=[S.free]}
+function bake(p){const f=b=>{const c=spec(b);return{...b,lock:false,wall:b.wall||S.wall,dbl:c.dbl,v:c.v||S.v,flip:c.flip,name:b.k==='auto'||b.k==='demi'?'':KN[b.k]}};
+ return structuredClone({bins:p.bins.filter(b=>!gone(b)).map(f),half:p.half.filter(b=>!gone(b)).map(f),out:[],missing:[]})}
+const say=t=>{$('info').textContent=t},warn=t=>{$('msg').textContent=t};
+const cells=(w,l)=>fr(w,1)+'×'+l;
+function freeArrange(p,b,x,y,rot){const t={...b,x,y,w:rot?b.h:b.w,h:rot?b.w:b.h},rest=p.bins.filter(q=>q!==b);
+ if(x<0||y<0||x+t.w>G.C||y+t.h>G.R)return null;const hit=rest.filter(q=>over(q,t));
+ if(!hit.length)return{...p,bins:[...rest,t]};if(rot)return null;
+ const n=exchange(p,b,x,y,t,hit,rest.filter(q=>!over(q,t)));return n&&{...p,bins:n.bins}}
+function moveFree(b,x,y,rot){if(x===b.x&&y===b.y&&!rot)return;const n=freeArrange(plans[0],b,x,y,rot);
+ if(!n){draw();warn(tr('Place déjà prise. Déplacez ou supprimez d\'abord le bloc qui gêne.'));return}
+ SEL=['b',x,y,rot?b.h:b.w,rot?b.w:b.h].join();const k=SEL.slice(2);commit(structuredClone(n));focusBin(k)}
+function rotFree(b){if(b.w===b.h)return;const rest=plans[0].bins.filter(q=>q!==b),c=[];
+ for(let y=0;y+b.w<=G.R;y++)for(let x=0;x+b.h<=G.C;x++){const t={x,y,w:b.h,h:b.w};if(over(t,b)&&binOk(t,rest))c.push([Math.abs(x-b.x)+Math.abs(y-b.y),x,y])}
+ if(!c.length){warn(tr('Pas la place de le tourner ici.'));return}c.sort((a,b)=>a[0]-b[0]);moveFree(b,c[0][1],c[0][2],true)}
+function addBin(b,x,y){const p=structuredClone(plans[0]);let t=null;
+ if(x!==undefined){t={...b,x,y};if(!binOk(t,p.bins))t=null}
+ else for(const[w,h]of[[b.w,b.h],[b.h,b.w]]){for(let j=0;!t&&j+h<=G.R;j++)for(let i=0;!t&&i+w<=G.C;i++){const q={...b,x:i,y:j,w,h};if(binOk(q,p.bins))t=q}if(t)break}
+ if(!t){draw();{const c=cells(Math.min(b.w,b.h),Math.max(b.w,b.h));warn(T('Pas de place pour un '+c+'. Déplacez ou supprimez un bloc.','No room for a '+c+'. Move or remove a block.'))};return}
+ p.bins.push(t);SEL=keyOf(t);commit(p)}
+function placeHalf(b,q,old){const p=structuredClone(plans[0]),len=Math.max(b.w,b.h),i=old?plans[0].half.indexOf(old):-1;if(i>=0)p.half.splice(i,1);
+ const u=V.u,cx=(S.hx==='l'?V.gx:V.gx+G.C*u)+u/4,cy=(S.hy==='t'?V.gy:V.gy+G.R*u)+u/4;let st=[];if(G.hc)st.push(1);if(G.hr)st.push(0);
+ if(q&&st.length>1)st=[Math.abs(q.x-cx)<=Math.abs(q.y-cy)?1:0];
+ for(const col of st){const N=col?G.R:G.C,want=q?Math.round((col?(q.y-V.oy):(q.x-V.ox))/u-len/2):0,c=[];
+  for(let k=0;k+len<=N;k++){const t={...b,k:'demi',col};delete t.x;delete t.y;if(col){t.y=k;t.w=.5;t.h=len}else{t.x=k;t.w=len;t.h=.5}if(halfOk(t,p.half))c.push([Math.abs(k-want),t])}
+  if(c.length){c.sort((a,b)=>a[0]-b[0]);p.half.push(c[0][1]);SEL=keyOf(c[0][1]);commit(p);return}}
+ draw();warn(st.length?tr('Pas de place pour ce demi-bac sur les bords.'):tr('Pas de demi-case avec ces dimensions.'))}
+function setFree(a,val){const p=structuredClone(plans[0]),b=[...p.bins,...p.half].find(isSel);if(!b)return;const t=b.k==='demi',list=t?p.half:p.bins,i=list.indexOf(b),rest=list.filter(q=>q!==b);
+ if(a==='del'){list.splice(i,1);SEL=null}
+ else if(a==='dup'){const{x,y,...c}=b;t?placeHalf(c,null,null):addBin(c);return}
+ else if(a==='w'||a==='h'){let n=null;
+  if(t){const[o,m]=span(b),L=+val,k=b.col?'y':'x',z=b.col?'h':'w';for(const e of[o,o+m-L]){const c={...b,[k]:e,[z]:L};if(!n&&halfOk(c,rest))n=c}}
+  else{const w=a==='w'?+val:b.w,h=a==='h'?+val:b.h;if(Math.min(w,h)>6){draw();warn(tr('Le modèle ne dépasse pas 6 cases de large.'));return}
+   for(const x of[b.x,b.x+b.w-w])for(const y of[b.y,b.y+b.h-h]){const c={...b,x,y,w,h};if(!n&&binOk(c,rest))n=c}}
+  if(!n){draw();warn(tr('Pas la place pour cette taille ici.'));return}list[i]=n;SEL=keyOf(n)}
+ else if(a==='flip')b.flip=!b.flip;else if(a==='name')b.name=val.trim().slice(0,24);else if(a==='dbl')b.dbl=!!val;else b[a]=val;
+ commit(p);$('panel').querySelector(`[data-a="${a}"]`)?.focus({preventScroll:true})}
+function setMode(m){if(S.mode===m)return;if(m==='free'){S.ap=S.plan;S.mode=m}else{S.mode=m;S.plan=S.ap||1}SEL=null;hist=[];start()}
+function start(){
+ if(free()){if(!S.free){S.mode='auto';start();S.free=bake(plans[S.plan-1]);S.ap=S.plan;S.mode='free'}solve();draw();return}
+ const c=S.custom,n=S.plan;solve();if(c&&G.C*G.R===c.bins.reduce((n,b)=>n+b.w*b.h,0)&&c.bins.every(b=>b.x+b.w<=G.C&&b.y+b.h<=G.R)){show(c);S.plan=n;draw()}else{S.custom=null;draw()}}
+// palette de blocs
+const TYPES={c:'Courbé',d:'Double',f:'Plein',l:'Long',h:'Demi'};
+function sizes(t){const o=[],R=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+ if(t==='c')for(const w of R(1,3))for(const l of R(3,6))o.push([w,l]);
+ if(t==='d')for(const w of R(2,3))for(const l of R(3,6))o.push([w,l]);
+ if(t==='f')for(const w of R(1,6))for(const l of R(w,6))o.push([w,l]);
+ if(t==='l')for(const w of R(1,3))for(const l of R(7,Math.min(12,Math.max(G.C,G.R))))o.push([w,l]);
+ if(t==='h')for(const l of R(1,6))o.push([.5,l]);
+ return o.filter(([w,l])=>l<=Math.max(G.C,G.R)&&w<=Math.min(G.C,G.R))}
+const colour=(t,w)=>t==='h'?'demi':t==='d'?(w===2?'dbl':'dbl3'):t==='l'?'long':t==='f'?(w===1?'petit':w===2?'vrac':'grand'):w===1?'couv':w===2?'moyen':'grand';
+const newBin=(t,w,l)=>({k:colour(t,w),w:l>G.R?l:w,h:l>G.R?w:l,lock:false,wall:t==='f'?'f':'c',dbl:t==='d',v:'a',flip:false,name:''});
+let palKey='';
+function palette(){if(!free())return;if(S.pt==='h'&&!G.hc&&!G.hr)S.pt='c';const key=[S.pt,G.C,G.R,G.hc,G.hr].join();if(key===palKey)return;palKey=key;
+ $('ptypes').innerHTML=Object.entries(TYPES).filter(([k])=>k!=='h'||G.hc||G.hr).map(([k,n])=>`<button data-t="${k}" aria-pressed="${k===S.pt}">${tr(n)}</button>`).join('');
+ $('chips').innerHTML=sizes(S.pt).map(([w,l])=>`<button class="chip" data-w="${w}" data-l="${l}" aria-label="${T('Ajouter un bloc','Add a block')} ${cells(w,l)}" title="${fr(w*4.2,1)} × ${fr(l*4.2,1)} cm"><i style="width:${w*9}px;height:${l*9}px;background:var(--c-${colour(S.pt,w)})"></i>${cells(w,l)}</button>`).join('')}
+$('ptypes').onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.pt=b.dataset.t;palette();save();$('ptypes').querySelector(`[data-t="${S.pt}"]`).focus()}};
+const chipBin=c=>newBin(S.pt,+c.dataset.w,+c.dataset.l),addChip=b=>b.k==='demi'?placeHalf(b,null,null):addBin(b);
+let chipTouch=false;
+$('chips').addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(!c||e.button||!e.isPrimary)return;chipTouch=e.pointerType==='touch';if(chipTouch)return;
+ e.preventDefault();const b={...chipBin(c),x:0,y:0},half=b.k==='demi',q=pt(e),u=V.u,w=half?u/2:b.w*u,h=half?Math.max(b.w,b.h)*u:b.h*u,NS='http://www.w3.org/2000/svg',g=document.createElementNS(NS,'g'),o=document.createElementNS(NS,'rect');
+ for(const[k,v]of Object.entries({class:'b',x:half?q.x-w/2:V.ox,y:half?q.y-h/2:V.oy,width:w-2,height:h-2,rx:4,fill:`var(--c-${b.k})`,stroke:'#fff'}))o.setAttribute(k,v);g.setAttribute('class','bin');g.append(o);
+ D={g,b,half,nw:true,s:q,cx:e.clientX,cy:e.clientY,on:false,rot:false,q,id:e.pointerId,dx:w/2,dy:h/2};$('svg').setPointerCapture(e.pointerId)});
+$('chips').onclick=e=>{const c=e.target.closest('.chip');if(c&&(e.detail===0||chipTouch)){chipTouch=false;addChip(chipBin(c))}};
+$('mfree').onclick=()=>setMode('free');$('mauto').onclick=()=>setMode('auto');
+$('tofree').onclick=()=>{const old=S.free,n=bake(plans[S.plan-1]);S.free=n;setMode('free');if(old){hist=[{...snap(),p:structuredClone(old)}];draw()}};
+$('clear').onclick=()=>{if(!plans.length)return;SEL=null;commit({bins:[],half:[],out:[],missing:[]})};
+$('fill').onclick=()=>{if(!plans.length)return;const p=structuredClone(plans[0]),n=S.n,m=S.maxl;S.n={};S.maxl=6;let best=null;for(let i=0;i<200;i++){const c=attempt(G,rng(i*7919+13),p.bins);if(!best||c.score<best.score)best=c}S.n=n;S.maxl=m;
+ p.bins=best.bins.map(b=>b.k==='auto'?{...newBin('c',Math.min(b.w,b.h),Math.max(b.w,b.h)),k:'auto',x:b.x,y:b.y,w:b.w,h:b.h}:{...b,lock:false});
+ for(const col of[1,0])if(col?G.hc:G.hr){const N=col?G.R:G.C;for(let a=0;a<N;){let l=0;while(l<6&&halfOk(col?{col,y:a,h:l+1}:{col,x:a,w:l+1},p.half))l++;
+  if(l){p.half.push({...newBin('h',.5,l),col,...(col?{y:a,w:.5,h:l}:{x:a,w:l,h:.5})});a+=l}else a++}}
+ commit(p)};
+function show(p){if(free()){S.free={bins:p.bins,half:p.half,out:p.out||[]};solve();draw();return}S.custom={bins:p.bins,half:p.half,missing:p.missing};solve();plans=[p,...plans.filter(q=>sig(q)!==sig(p))].slice(0,24);S.plan=1;draw()}
+const redo=()=>{if(free()){solve();draw();return}S.custom=null;hist=[];solve();draw()};
+KINDS.forEach(k=>$('n-'+k.id).oninput=e=>{S.n[k.id]=+e.target.value;S.plan=1;redo()});
+KINDS.forEach(k=>{if($('l-'+k.id))$('l-'+k.id).onchange=e=>{S.len={...S.len,[k.id]:+e.target.value};S.plan=1;redo()}});
+$('defv').onchange=e=>{S.v=e.target.value;draw()};
+$('size').oninput=e=>{S.size=+e.target.value;S.plan=1;redo()};$('maxl').oninput=e=>{S.maxl=+e.target.value;S.plan=1;redo()};
+$('dir').onchange=e=>{S.dir=e.target.value;S.plan=1;redo()};
+for(const k of['wall','hx','hy'])$(k).onchange=e=>{S[k]=e.target.value;draw()};
+for(const k of['L','P'])$(k).onchange=e=>{const v=+e.target.value;if(v>=+e.target.min&&v<=+e.target.max){S[k]=v;S.plan=1;redo()}else e.target.value=S[k]};
+$('bed').onchange=e=>{S.bed=+e.target.value;draw()};
+$('H').onchange=e=>{const v=+e.target.value;if(v>=20&&v<=600){S.H=v;draw()}else e.target.value=S.H};
+$('scale').onchange=e=>{S.scale=e.target.checked;S.plan=1;redo()};
+$('demi').onchange=e=>{if(free()){hist.push(snap());S.demi=e.target.checked;solve();draw();return}const h=snap(),p=structuredClone(plans[S.plan-1]);S.demi=e.target.checked;hist.push(h);solve();p.half=S.demi?structuredClone(plans[0].half):[];show(p)};
+$('autod').onchange=e=>{S.autod=e.target.checked;draw()};
+$('plan').oninput=e=>{S.plan=+e.target.value;draw()};
+const step=d=>{S.plan=(S.plan-1+d+plans.length)%plans.length+1;draw()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('reset').onclick=()=>{SEL=null;const all=structuredClone(S);S={...structuredClone(DEF),mode:S.mode,lang:S.lang};S.custom=null;start();hist=[{all}];draw()};
+let SEL=null;
+const keyOf=b=>[b.k==='demi'?'d'+b.col:'b',b.x,b.y,b.w,b.h].join(),isSel=b=>SEL===keyOf(b);
+const selBin=()=>{const p=plans[S.plan-1];return p&&[...p.bins,...p.half].find(isSel)};
+function panel(){const b=selBin(),el=$('panel');el.hidden=!b;if(!b){el.innerHTML='';return}
+ const s=spec(b),t=b.k==='demi',opt=(v,n,c)=>`<option value="${v}"${c?' selected':''}>${n}</option>`,V3={a:tr('a : large'),b:tr(s.l===4?'b : étroite, décalée':s.l===5?'b : étroite, centrée':'b : moyenne, centrée'),c:tr('c : étroite, décalée')};
+ if(free()){const N=(m,c)=>Array.from({length:m},(_,i)=>opt(i+1,`${i+1} (${fr((i+1)*4.2,1)} cm)`,i+1===c)).join(''),L=t?(b.col?b.h:b.w):0;
+  el.innerHTML=`<b>${esc(b.name||tr('Bac'))} ${cells(s.w,s.l)}</b> <span style="color:var(--mute)">${fr(s.w*4.2,1)} × ${fr(s.l*4.2,1)} cm, ${pieces(b).map(q=>q.f).join(' + ')}</span><div class="btns">`+
+  `<label>${tr('Nom')}<input data-a="name" maxlength="24" value="${esc(b.name||'')}" placeholder="${tr('Fourchettes')}"></label>`+
+  (t?`<label>${tr('Longueur')}<select data-a="h">${N(Math.min(6,b.col?G.R:G.C),L)}</select></label>`:`<label>${tr('Largeur')}<select data-a="w">${N(Math.min(12,G.C),b.w)}</select></label><label>${tr('Profondeur')}<select data-a="h">${N(Math.min(12,G.R),b.h)}</select></label>`)+
+  (s.canD?`<label>${tr('Intérieur')}<select data-a="dbl">${opt('',tr('Simple'),!s.dbl)+opt('1',tr('Double'),s.dbl)}</select></label>`:'')+
+  (s.can&&!s.dbl?`<label>${tr('Parois')}<select data-a="wall">${opt('c',tr('Courbées'),s.curved)+opt('f',tr('Pleines'),!s.curved)}</select></label>`:'')+
+  (s.vs.length?`<label>${tr('Ouverture')}<select data-a="v">${s.vs.map(v=>opt(v,V3[v],v===s.v)).join('')}</select></label>`:'')+
+  (!t&&b.w!==b.h?'<button data-a="rot">'+tr('Tourner')+'</button>':'')+(s.v==='c'||s.v==='b'&&s.l===4?'<button data-a="flip">'+tr('Retourner')+'</button>':'')+
+  '<button data-a="dup">'+tr('Dupliquer')+'</button><button data-a="del">'+tr('Supprimer')+'</button></div>';return}
+ el.innerHTML=`<b>${KN[b.k]} ${fr(s.w,1)}×${s.l}</b> <span style="color:var(--mute)">${pieces(b).map(q=>q.f).join(' + ')}</span><div class="btns">`+
+  (gone(b)?'<button data-a="add">'+tr('Remettre un bac')+'</button>':(t?'':`<button data-a="lock" aria-pressed="${b.lock}">${tr(b.lock?'Gardé en place':'Garder en place')}</button>`)+
+  (!t&&b.w!==b.h?'<button data-a="rot">'+tr('Tourner')+'</button>':'')+
+  (s.canD?`<label>${tr('Intérieur')}<select data-a="dbl">${opt('',tr('Simple'),!s.dbl)+opt('1',tr('Double'),s.dbl)}</select></label>`:'')+
+  (s.can&&!s.dbl?`<label>${tr('Parois')}<select data-a="wall">${opt('c',tr('Courbées'),s.curved)+opt('f',tr('Pleines'),!s.curved)}</select></label>`:'')+
+  (s.vs.length?`<label>${tr('Ouverture')}<select data-a="v">${s.vs.map(v=>opt(v,V3[v],v===s.v)).join('')}</select></label>`:'')+
+  (s.v==='c'||s.v==='b'&&s.l===4?'<button data-a="flip">'+tr('Retourner')+'</button>':'')+'<button data-a="del">'+tr('Supprimer')+'</button>')+'</div>'}
+function setOpt(a,val){if(free())return setFree(a,val);let p=structuredClone(plans[S.plan-1]);const b=[...p.bins,...p.half].find(isSel);if(!b)return;const snapBefore=snap();
+ if(a==='del'||a==='add'){
+  if(gone(b)===(a==='del'))return;
+  if(b.k==='demi'){if(a==='del')b.off=true;else delete b.off}
+  else if(a==='del'){if(S.n[b.k]>0)S.n={...S.n,[b.k]:S.n[b.k]-1};for(const k in props(b))delete b[k];b.k='vide';b.lock=true}
+  else if(Math.max(b.w,b.h)<=S.maxl){b.k='auto';b.lock=true}
+  else{const fix=p.bins.filter(q=>q!==b).map(q=>({...q,lock:!!q.lock}));let best=null;for(let i=0;i<100;i++){const c=attempt(G,rng(i*7919+13),fix);if(!best||c.score<best.score)best=c}p={bins:best.bins,half:p.half,missing:best.missing}}
+  commit(p,snapBefore,b.k==='demi');return}
+ if(a==='lock')b.lock=!b.lock;else{if(a==='flip')b.flip=!b.flip;else b[a]=a==='dbl'?!!val:val;if(b.k!=='demi')b.lock=true}
+ commit(p,snapBefore,b.k==='demi');const f=$('panel').querySelector(`[data-a="${a}"]`);if(f)f.focus({preventScroll:true})}
+$('panel').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;if(b.dataset.a!=='rot')return setOpt(b.dataset.a);
+ const q=selBin();if(q.h>G.C||q.w>G.R){$('info').textContent=tr('Ce bac est trop long pour ce sens.');return}
+ move(q,Math.min(q.x,G.C-q.h),Math.min(q.y,G.R-q.w),true);$('panel').querySelector('[data-a=rot]')?.focus({preventScroll:true})};
+$('panel').onchange=e=>{if(e.target.dataset.a)setOpt(e.target.dataset.a,e.target.value)};
+function toggle(g){const p=plans[S.plan-1],b=g.dataset.h!==undefined?p.half[+g.dataset.h]:p.bins[+g.dataset.i],k=keyOf(b);SEL=SEL===k?null:k;draw();
+ const i=g.dataset.h!==undefined?`[data-h="${g.dataset.h}"]`:`[data-i="${g.dataset.i}"]`;$('svg').querySelector(i)?.focus({preventScroll:true})}
+$('svg').onclick=e=>{if(dragged){dragged=false;return}const g=e.target.closest('.bin');if(g)toggle(g)};
+$('svg').onkeydown=e=>{const g=e.target.closest('.bin'),half=g&&g.dataset.h!==undefined;
+ if(g&&!D&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();const p=plans[S.plan-1];SEL=keyOf(half?p.half[+g.dataset.h]:p.bins[+g.dataset.i]);setOpt('del');return}
+ const A={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(g&&!half&&!D&&(A||e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey)){e.preventDefault();const b=plans[S.plan-1].bins[+g.dataset.i];A?move(b,b.x+A[0],b.y+A[1],false):move(b,Math.min(b.x,G.C-b.h),Math.min(b.y,G.R-b.w),true);return}
+ if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(g)}};
+const tip=e=>{if(D)return;const g=e.target.closest('.bin');if(g)$('info').textContent=g.dataset.t};$('svg').onmouseover=tip;$('svg').onfocusin=tip;
+$('copy').onclick=async e=>{const b=e.currentTarget;let ok=true;try{await navigator.clipboard.writeText(b._t)}catch{const t=document.createElement('textarea');t.value=b._t;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}
+ b.textContent=ok?tr('Liste copiée'):tr('Copie impossible');setTimeout(()=>b.textContent=tr('Copier la liste'),1800)};
+
+/* ---- déplacement ---- */
+let D=null,dragged=false;
+const over=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
+const inside=(a,b)=>a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h;
+function focusBin(key){const bs=plans[S.plan-1].bins,el=[...$('svg').querySelectorAll('[data-i]')].find(e=>{const q=bs[+e.dataset.i];return[q.x,q.y,q.w,q.h].join()===key});if(el)el.focus({preventScroll:true})}
+const snap=()=>structuredClone({p:plans[S.plan-1],locks:S.locks,hx:S.hx,hy:S.hy,n:S.n,hlock:S.hlock,demi:S.demi});
+function commit(p,h=snap(),half=false){hist.push(h);if(hist.length>50)hist.shift();if(free()){show(p);return}if(half)S.hlock=structuredClone(p.half);
+ S.locks=p.bins.filter(b=>b.lock).map(b=>({...props(b),k:b.k,x:b.x,y:b.y,w:b.w,h:b.h}));show(p)}
+function exchange(p,b,x,y,t,hit,stay){let sx=b.x-x,sy=b.y-y,zone=t;
+  if(over(b,t)){zone=null;
+   if(y===b.y){const d=x-b.x;zone={x:d>0?b.x+b.w:x,y,w:Math.abs(d),h:b.h};sx=d>0?-b.w:b.w;sy=0}
+   else if(x===b.x){const d=y-b.y;zone={x,y:d>0?b.y+b.h:y,w:b.w,h:Math.abs(d)};sy=d>0?-b.h:b.h;sx=0}}
+  if(zone&&hit.every(q=>inside(q,zone)))return{bins:[...stay,...hit.map(q=>({...q,x:q.x+sx,y:q.y+sy})),t],half:p.half,missing:p.missing}
+ return null}
+function arrange(p,b,x,y,rot){
+ const t={...props(b),k:b.k,x,y,w:rot?b.h:b.w,h:rot?b.w:b.h,lock:true};
+ if(x<0||y<0||x+t.w>G.C||y+t.h>G.R)return null;
+ const rest=p.bins.filter(q=>q!==b),hit=rest.filter(q=>over(q,t)),stay=rest.filter(q=>!over(q,t));
+ // 0. dans un vide : la place quittée devient vide, rien d'autre ne bouge
+ if(b.k!=='vide'&&hit.length&&hit.every(q=>q.k==='vide')){const c=new Set,add=q=>{for(let j=q.y;j<q.y+q.h;j++)for(let i=q.x;i<q.x+q.w;i++)c.add(i+','+j)};
+  [b,...hit].forEach(add);for(let j=y;j<y+t.h;j++)for(let i=x;i<x+t.w;i++)c.delete(i+','+j);
+  const v=[];for(let j=0;j<G.R;j++)for(let i=0;i<G.C;i++)if(c.has(i+','+j)){let w=1,h=1;while(c.has((i+w)+','+j))w++;
+   for(;;h++){let ok=true;for(let k=i;k<i+w;k++)if(!c.has(k+','+(j+h)))ok=false;if(!ok)break}
+   for(let m=j;m<j+h;m++)for(let k=i;k<i+w;k++)c.delete(k+','+m);v.push({k:'vide',x:i,y:j,w,h,lock:true})}
+  return{bins:[...stay,...v,t],half:p.half,missing:p.missing}}
+ // 1. échange exact : les voisins glissent dans la place libérée
+ if(!rot){const n=exchange(p,b,x,y,t,hit,stay);if(n)return n}
+ // 2. sinon : on recase les bacs gênés, en touchant au moins de voisins possible
+ const asked=hit.filter(q=>q.k!=='auto');
+ for(const fix of[[t,...stay],[t,...stay.filter(q=>q.lock||q.k!=='auto')],[t,...stay.filter(q=>q.lock)]]){
+  let best=null,bs=1e9;
+  for(let i=0;i<200;i++){const c=attempt(G,rng(i*7919+13),fix.map(q=>({...q,lock:!!q.lock})));if(c.missing.length>p.missing.length)continue;
+   let z=c.score;for(const q of asked)z+=Math.min(...c.bins.filter(n=>n.k===q.k).map(n=>Math.abs(n.x-q.x)+Math.abs(n.y-q.y)),20);
+   if(z<bs){bs=z;best=c}}
+  if(best){for(const q of asked)if(Object.keys(props(q)).length){const n=best.bins.find(n=>n.k===q.k&&!n.lock&&!Object.keys(props(n)).length&&Math.max(n.w,n.h)===Math.max(q.w,q.h));if(n)Object.assign(n,props(q))}
+   return{bins:best.bins,half:p.half,missing:best.missing}}}
+ return null}
+function move(b,x,y,rot){if(free())return rot?rotFree(b):moveFree(b,x,y,false);
+ if(x===b.x&&y===b.y&&!(rot&&b.w!==b.h))return;
+ const n=arrange(plans[S.plan-1],b,x,y,rot);
+ if(!n){draw();$('info').textContent=tr('Pas la place ici : un des bacs demandés ne rentrerait plus.');return}
+ SEL=['b',x,y,rot?b.h:b.w,rot?b.w:b.h].join();commit(structuredClone(n));focusBin([x,y,rot?b.h:b.w,rot?b.w:b.h].join())}
+function moveHalf(i,q){ // demi-bac : change d'ordre dans sa bande, ou fait passer la bande de l'autre côté
+ if(free())return placeHalf(plans[0].half[i],q,plans[0].half[i]);
+ const p=structuredClone(plans[S.plan-1]),b=p.half[i],ax=b.col?'y':'x',len=b.col?'h':'w',pos=b.col?(q.y-V.oy)/V.u:(q.x-V.ox)/V.u;
+ const band=p.half.filter(o=>o.col===b.col&&o!==b),others=p.half.filter(o=>o.col!==b.col);
+ let k=0,acc=0;for(const o of band){if(pos>acc+o[len]/2+(o[ax]>b[ax]?b[len]:0))k++;acc+=o[len]}
+ const side=b.col?(q.x<S.L/2?'l':'r'):(q.y<S.P/2?'t':'b'),key=b.col?'hx':'hy';
+ band.splice(k,0,b);acc=0;for(const o of band){o[ax]=acc;acc+=o[len]}
+ p.half=[...others,...band];const same=JSON.stringify(p.half.filter(o=>o.col===b.col))===JSON.stringify(plans[S.plan-1].half.filter(o=>o.col===b.col));
+ if(same&&side===S[key]){draw();return}
+ hist.push(snap());S.hlock=structuredClone(p.half);S[key]=side;show(p)}
+const pt=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform($('svg').getScreenCTM().inverse());
+$('svg').addEventListener('pointerdown',e=>{dragged=false;if(e.button||!e.isPrimary)return;const g=e.target.closest('.bin');if(!g||e.pointerType==='touch'&&!g.classList.contains('sel'))return;
+ const p=plans[S.plan-1],q=pt(e),half=g.dataset.h!==undefined,b=half?p.half[+g.dataset.h]:p.bins[+g.dataset.i];
+ D={g,b,half,i:+g.dataset.h,s:q,cx:e.clientX,cy:e.clientY,on:false,rot:false,q,id:e.pointerId};
+ if(!half){D.dx=q.x-(V.ox+b.x*V.u);D.dy=q.y-(V.oy+b.y*V.u)}});
+function track(){const{g,b,q}=D,u=V.u;
+ if(D.half){g.setAttribute('transform',`translate(${q.x-D.s.x} ${q.y-D.s.y})`);return}
+ const w=D.rot?b.h:b.w,h=D.rot?b.w:b.h,X=D.rot?q.x-w*u/2:q.x-D.dx,Y=D.rot?q.y-h*u/2:q.y-D.dy;
+ const ccx=V.ox+(b.x+b.w/2)*u,ccy=V.oy+(b.y+b.h/2)*u;
+ g.setAttribute('transform',`translate(${X+w*u/2-ccx} ${Y+h*u/2-ccy})`+(D.rot?` rotate(90 ${ccx} ${ccy})`:''));
+ const lim=(v,m)=>Math.max(0,Math.min(m,v));D.ok=w<=G.C&&h<=G.R;D.x=lim(Math.round((X-V.ox)/u),G.C-w);D.y=lim(Math.round((Y-V.oy)/u),G.R-h);
+ const o=D.o;o.setAttribute('x',V.ox+D.x*u);o.setAttribute('y',V.oy+D.y*u);o.setAttribute('width',w*u);o.setAttribute('height',h*u);
+ if(free()){const p=plans[0];D.ok=D.ok&&q.x>=0&&q.y>=0&&q.x<=S.L&&q.y<=S.P;const t={x:D.x,y:D.y,w,h};D.good=D.ok&&(D.nw?binOk(t,p.bins):!!freeArrange(p,b,D.x,D.y,D.rot));o.setAttribute('stroke',D.good?'#1f9d55':'#e02020');o.setAttribute('stroke-width',6)}
+ o.style.display=D.ok?'':'none'}
+$('svg').addEventListener('pointermove',e=>{if(!D)return;D.q=pt(e);
+ if(!D.on){if(Math.hypot(e.clientX-D.cx,e.clientY-D.cy)<5)return;D.on=true;const v=$('svg');v.setPointerCapture(D.id);v.classList.add('drag');D.g.classList.add('up');
+  D.o=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const[k,x]of[['fill','none'],['stroke','var(--accent)'],['stroke-width',4],['stroke-dasharray','8 5'],['rx',4]])D.o.setAttribute(k,x);
+  v.append(D.g);if(!D.half){v.append(D.o);$('info').textContent=tr('Relâchez pour poser. R : tourner. Échap : abandonner.')}else $('info').textContent=free()?tr('Relâchez près d\'un bord qui a des demi-cases.'):tr('Relâchez pour changer l\'ordre, ou de l\'autre côté du tiroir pour y déplacer la bande.')}
+ track()});
+function end(drop){const d=D;D=null;if(!d)return;if(!d.on){if(d.nw&&drop)addChip(d.b);return}$('svg').classList.remove('drag');dragged=drop;
+ if(!drop){draw();return}if(d.nw){draw();if(d.half){if(d.q.x>=0&&d.q.y>=0&&d.q.x<=S.L&&d.q.y<=S.P)placeHalf(d.b,d.q,null)}else if(d.ok)addBin({...d.b,w:d.rot?d.b.h:d.b.w,h:d.rot?d.b.w:d.b.h},d.x,d.y);return}
+ if(free()&&!d.half){draw();if(d.ok)moveFree(d.b,d.x,d.y,d.rot);return}
+ if(d.half)moveHalf(d.i,d.q);else{draw();if(d.ok)move(d.b,d.x,d.y,d.rot)}}
+$('svg').addEventListener('pointerup',()=>{end(true);setTimeout(()=>dragged=false)});
+$('svg').addEventListener('touchmove',e=>{if(D)e.preventDefault()},{passive:false});
+$('svg').addEventListener('pointercancel',()=>end(false));
+addEventListener('keydown',e=>{if(!D||!D.on)return;if(e.key==='Escape'){end(false)}else if(e.key.toLowerCase()==='r'&&!D.half){e.preventDefault();D.rot=!D.rot;track()}});
+addEventListener('pointerup',()=>{if(D&&!D.on)D=null});
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;if(h.all){S={...h.all,lang:S.lang};applyLang();start();return}S.locks=h.locks;S.hx=h.hx;S.hy=h.hy;S.n=h.n;S.hlock=h.hlock;S.demi=h.demi;show(h.p)};
+addEventListener('resize',()=>{if(!D)draw()});
+// ---- langue ----
+const NODES=[],ATTRS=[];{const w=document.createTreeWalker(document.querySelector('.wrap'),NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,t=n.nodeValue.trim();if(t&&/[a-zà-ÿ]/i.test(t))NODES.push([n,n.nodeValue,t])}
+ for(const e of document.querySelectorAll('.wrap [aria-label]'))ATTRS.push([e,e.getAttribute('aria-label')])}
+function applyLang(){LANG=S.lang||(/^fr/i.test(navigator.language||'')?'fr':'en');document.documentElement.lang=LANG;document.title=tr('Plan de tiroir Gridfinity');
+ for(const k in KF)KN[k]=tr(KF[k]);
+ for(const[n,v,t]of NODES)n.nodeValue=v.replace(t,tr(t));
+ for(const[e,v]of ATTRS)e.setAttribute('aria-label',v.startsWith('Taille : ')?tr('Taille')+T(' : ',': ')+tr(v.slice(9)):tr(v));
+ const known={};for(const k in KF){known[KF[k]]=KN[k];known[EN[KF[k]]]=KN[k]}
+ if(S.free)for(const b of[...S.free.bins,...S.free.half,...(S.free.out||[])])if(known[b.name])b.name=known[b.name];
+ $('lfr').setAttribute('aria-pressed',LANG==='fr');$('len').setAttribute('aria-pressed',LANG==='en');palKey=''}
+const setLang=l=>{S.lang=l;applyLang();draw()};$('lfr').onclick=()=>setLang('fr');$('len').onclick=()=>setLang('en');
+applyLang();start();
+</script>
+</body></html>
